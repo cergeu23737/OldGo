@@ -1,4 +1,5 @@
 # OldGo - devkitPro/libctru
+# CI installs the 3ds-dev package for libctru and 3dsx_crt0.o.
 TARGET      := OldGo
 BUILD       := build
 SOURCES     := source
