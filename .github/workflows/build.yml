@@ -20,6 +20,13 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      # The container image has the compiler but may omit the 3DS CRT/specs package.
+      - name: Build and install devkitARM CRTs and linker specs
+        run: |
+          git clone --depth 1 https://github.com/devkitPro/devkitarm-crtls.git /tmp/devkitarm-crtls
+          make -C /tmp/devkitarm-crtls -j$(nproc --all)
+          make -C /tmp/devkitarm-crtls install
+
       # GitHub-hosted runners can receive HTTP 403 from devkitPro's pacman
       # mirrors. Build libctru from its official source instead.
       - name: Build and install libctru from source
@@ -34,6 +41,8 @@ jobs:
           echo "DEVKITARM=$DEVKITARM"
           echo "CTRULIB=$CTRULIB"
           test -f "$DEVKITPRO/libctru/lib/libctru.a"
+          test -f "$DEVKITARM/arm-none-eabi/lib/3dsx.specs"
+          test -f "$DEVKITARM/arm-none-eabi/lib/3dsx.ld"
           find "$DEVKITARM" -name '3dsx_crt0.o' -print -quit | grep .
 
       - name: Build OldGo
