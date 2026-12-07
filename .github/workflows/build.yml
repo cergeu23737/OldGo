@@ -21,7 +21,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Nintendo 3DS development libraries
-        run: dkp-pacman -S --noconfirm 3ds-dev
+        run: |
+          dkp-pacman -Sy --noconfirm
+          dkp-pacman -S --noconfirm 3ds-dev
+
+      - name: Verify devkitPro environment
+        run: |
+          echo "DEVKITPRO=$DEVKITPRO"
+          echo "DEVKITARM=$DEVKITARM"
+          ls -la "$DEVKITPRO/libctru/lib" || true
+          find "$DEVKITPRO" -name '3dsx_crt0.o' -o -name 'libctru.a'
 
       - name: Build OldGo
         run: make -j$(nproc --all)
