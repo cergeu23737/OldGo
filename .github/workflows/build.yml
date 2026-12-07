@@ -16,10 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm
-      options: --user 1001
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Install Nintendo 3DS development libraries
+        run: dkp-pacman -S --noconfirm 3ds-dev
 
       - name: Build OldGo
         run: make -j$(nproc --all)
