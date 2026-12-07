@@ -26,7 +26,8 @@ CFLAGS += $(INCLUDE) -D__3DS__
 CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 ASFLAGS := -g $(ARCH)
 
-LIBDIRS := $(CTRULIB)
+# libctru is installed from source in CI, so CTRULIB is not exported there.
+LIBDIRS := $(DEVKITPRO)/libctru/lib
 LDFLAGS := -specs=3dsx.specs -g $(ARCH)
 LIBS := -lctru
 
