@@ -11,6 +11,7 @@ APP_AUTHOR      := OldTendo
 
 CFLAGS   := -g -Wall -O2 -mword-relocations -ffunction-sections
 CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
+LD       := arm-none-eabi-gcc
 LDFLAGS  := -specs=3dsx.specs -g
 LIBS     := -lctru
 
