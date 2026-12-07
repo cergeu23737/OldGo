@@ -7,7 +7,7 @@ typedef enum {
     PROFILE_PRETENDO,
     PROFILE_CUSTOM,
     PROFILE_COUNT
-} Profile;
+} OldGoProfile;
 
 static const char *PROFILE_NAMES[PROFILE_COUNT] = {
     "Nintendo Network",
