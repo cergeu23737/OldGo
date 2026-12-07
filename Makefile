@@ -14,4 +14,7 @@ CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
 LDFLAGS  := -specs=3dsx.specs -g
 LIBS     := -lctru
 
+.PHONY: all
+all: $(TARGET).3dsx
+
 include $(DEVKITARM)/3ds_rules
