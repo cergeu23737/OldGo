@@ -35,6 +35,7 @@ SystemControlInfo:
   RemasterVersion: 0
   StackSize: 0x40000
 
+AccessControlInfo:
   IdealProcessor                : 0
   AffinityMask                  : 1
   Priority                      : 16
