@@ -48,6 +48,48 @@ jobs:
       - name: Build OldGo
         run: make -j$(nproc --all)
 
+      - name: Install CIA packaging dependencies
+        run: |
+          apt-get update
+          apt-get install -y build-essential git libyaml-dev libarchive-dev libssl-dev zlib1g-dev libpng-dev libjpeg-dev python3-pil
+
+      - name: Build makerom
+        run: |
+          git clone --recurse-submodules https://github.com/3DSGuy/Project_CTR.git /tmp/Project_CTR
+          make -C /tmp/Project_CTR/makerom deps
+          make -C /tmp/Project_CTR/makerom program
+
+      - name: Build bannertool
+        run: |
+          git clone --recurse-submodules https://github.com/diasurgical/bannertool.git /tmp/bannertool
+          make -C /tmp/bannertool output/linux-x86_64/bannertool
+
+      - name: Generate OldGo banner assets
+        run: |
+          mkdir -p build
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import wave
+          image = Image.new("RGB", (256, 128), (24, 32, 48))
+          draw = ImageDraw.Draw(image)
+          draw.rounded_rectangle((8, 8, 248, 120), radius=16, fill=(38, 58, 82), outline=(105, 170, 220), width=3)
+          draw.text((22, 35), "OLDGO", fill=(255, 255, 255), stroke_width=0)
+          draw.text((22, 68), "NETWORK SELECTOR", fill=(170, 210, 240))
+          image.save("build/banner.png")
+          with wave.open("build/banner.wav", "wb") as audio:
+              audio.setnchannels(1)
+              audio.setsampwidth(2)
+              audio.setframerate(22050)
+              audio.writeframes(b"\\x00\\x00" * 22050)
+          PY
+
+      - name: Package OldGo CIA
+        run: |
+          /tmp/bannertool/output/linux-x86_64/bannertool makebanner -i build/banner.png -a build/banner.wav -o build/banner.bin
+          "$DEVKITPRO/devkitARM/bin/arm-none-eabi-strip" OldGo.elf
+          /tmp/Project_CTR/makerom/bin/makerom -f cia -o OldGo.cia -DAPP_ENCRYPTED=false -rsf project.rsf -target t -exefslogo -elf OldGo.elf -icon OldGo.smdh -banner build/banner.bin
+          test -s OldGo.cia
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -55,5 +97,6 @@ jobs:
           if-no-files-found: error
           path: |
             OldGo.3dsx
+            OldGo.cia
             OldGo.smdh
             OldGo.elf
