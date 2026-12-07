@@ -1,10 +1,10 @@
 # OldGo - devkitPro/libctru
-# CI installs the 3ds-dev package for libctru and 3dsx_crt0.o.
 TARGET      := OldGo
 BUILD       := build
 SOURCES     := source
 DATA        := data
-INCLUDES    := include
+INCLUDES    := include $(CTRULIB)/include
+LIBDIRS     := $(CTRULIB)
 
 APP_TITLE       := OldGo
 APP_DESCRIPTION := Network profile selector
@@ -12,7 +12,6 @@ APP_AUTHOR      := OldTendo
 
 CFLAGS   := -g -Wall -O2 -mword-relocations -ffunction-sections
 CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
-LD       := arm-none-eabi-gcc
 LDFLAGS  := -specs=3dsx.specs -g
 LIBS     := -lctru
 
@@ -20,3 +19,7 @@ LIBS     := -lctru
 all: $(TARGET).3dsx
 
 include $(DEVKITARM)/3ds_rules
+
+# The 3DS rules default LD to the raw binutils linker. Use the GCC driver
+# so devkitARM's 3DS specs and runtime libraries are applied.
+override LD := $(DEVKITARM)/bin/arm-none-eabi-gcc
