@@ -20,17 +20,21 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install Nintendo 3DS development libraries
+      # GitHub-hosted runners can receive HTTP 403 from devkitPro's pacman
+      # mirrors. Build libctru from its official source instead.
+      - name: Build and install libctru from source
         run: |
-          dkp-pacman -Sy --noconfirm
-          dkp-pacman -S --noconfirm 3ds-dev
+          git clone --depth 1 https://github.com/devkitPro/libctru.git /tmp/libctru
+          make -C /tmp/libctru/libctru -j$(nproc --all)
+          make -C /tmp/libctru/libctru install
 
       - name: Verify devkitPro environment
         run: |
           echo "DEVKITPRO=$DEVKITPRO"
           echo "DEVKITARM=$DEVKITARM"
-          ls -la "$DEVKITPRO/libctru/lib" || true
-          find "$DEVKITPRO" -name '3dsx_crt0.o' -o -name 'libctru.a'
+          echo "CTRULIB=$CTRULIB"
+          test -f "$DEVKITPRO/libctru/lib/libctru.a"
+          find "$DEVKITARM" -name '3dsx_crt0.o' -print -quit | grep .
 
       - name: Build OldGo
         run: make -j$(nproc --all)
