@@ -3,6 +3,9 @@ TARGET      := OldGo
 BUILD       := build
 SOURCES     := source
 DATA        := data
+
+# Define the library path explicitly for CI and local devkitPro installs.
+CTRULIB     := $(DEVKITPRO)/libctru
 INCLUDES    := include $(CTRULIB)/include
 LIBDIRS     := $(CTRULIB)
 
@@ -20,6 +23,5 @@ all: $(TARGET).3dsx
 
 include $(DEVKITARM)/3ds_rules
 
-# The 3DS rules default LD to the raw binutils linker. Use the GCC driver
-# so devkitARM's 3DS specs and runtime libraries are applied.
+# Use the GCC driver so devkitARM's 3DS specs and runtime libraries are applied.
 override LD := $(DEVKITARM)/bin/arm-none-eabi-gcc
