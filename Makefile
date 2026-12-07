@@ -28,7 +28,8 @@ ASFLAGS := -g $(ARCH)
 
 # libctru is installed from source in CI, so CTRULIB is not exported there.
 LIBDIRS := $(DEVKITPRO)/libctru/lib
-LDFLAGS := -specs=3dsx.specs -g $(ARCH)
+LDFLAGS := -specs=3dsx.specs -g $(ARCH) -L$(DEVKITPRO)/libctru/lib
+CFLAGS += -I$(DEVKITPRO)/libctru/include
 LIBS := -lctru
 
 # devkitARM's 3DS rules invoke $(LD) directly. Use the GCC driver so
